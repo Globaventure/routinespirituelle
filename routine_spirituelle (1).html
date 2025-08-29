@@ -1,0 +1,1389 @@
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+            
+            // Charger le journal si on va sur l'onglet journal
+            if (tabName === 'journal') {
+                displayJournal();
+            }
+        }
+
+        // Empêcher la soumission du formulaire avec Enter
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.target.id === 'newUserName') {
+                e.preventDefault();
+                createUser();
+            }
+        });
+    </script>
+</body>
+</html>
+
+        function startTimer(seconds, taskId) {
+            if (currentTimer) {
+                clearInterval(currentTimer);
+            }
+
+            const timerElement = document.getElementById(taskId + '-timer');
+            const displayElement = timerElement.querySelector('.timer-display');
+            
+            timerElement.classList.add('active');
+            currentTimerElement = timerElement;
+            
+            let remainingTime = seconds;
+            
+            currentTimer = setInterval(() => {
+                const minutes = Math.floor(remainingTime / 60);
+                const secs = remainingTime % 60;
+                displayElement.textContent = `${minutes}:${secs.toString().padStart(2, '0')}`;
+                
+                if (remainingTime <= 0) {
+                    clearInterval(currentTimer);
+                    timerElement.classList.remove('active');
+                    
+                    // Auto-complete task when timer ends
+                    completeTask(taskId);
+                    
+                    // Play completion sound (visual feedback)
+                    displayElement.style.color = '#48bb78';
+                    setTimeout(() => {
+                        displayElement.style.color = 'white';
+                    }, 1000);
+                }
+                
+                remainingTime--;
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (currentTimer) {
+                clearInterval(currentTimer);
+                currentTimer = null;
+            }
+            if (currentTimerElement) {
+                currentTimerElement.classList.remove('active');
+                currentTimerElement = null;
+            }
+        }
+
+        function updateProgress() {
+            const morningTasks = ['respiration', 'dialogue', 'abondance', 'intention', 'gratitude'];
+            const completedMorningTasks = morningTasks.filter(task => completedTasks.has(task)).length;
+            const progressPercent = (completedMorningTasks / morningTasks.length) * 100;
+            
+            const progressBar = document.getElementById('morning-progress');
+            if (progressBar) {
+                progressBar.style.width = progressPercent + '%';
+            }
+        }
+
+        function updateCompletionMessage() {
+            const totalTasks = 8; // Approximate total important tasks
+            const completionRate = completedTasks.size / totalTasks;
+            const messageElement = document.getElementById('completion-message');
+            
+            if (completionRate >= 0.8) {
+                messageElement.textContent = "🌟 Magnifique ! Vous avez accompli une journée spirituelle complète !";
+            } else if (completionRate >= 0.5) {
+                messageElement.textContent = "✨ Belle pratique ! Vous êtes sur le bon chemin !";
+            } else {
+                messageElement.textContent = "🌱 Chaque pas compte dans votre voyage spirituel !";<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ma Routine Spirituelle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .tab-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #5a67d8;
+        }
+
+        .section-icon {
+            font-size: 2rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .practice-item {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .practice-item:hover {
+            background: #f0f2ff;
+            transform: translateX(5px);
+        }
+
+        .practice-title {
+            font-weight: 600;
+            color: #4c51bf;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .practice-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .practice-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        .timer {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            margin-top: 15px;
+        }
+
+        .timer.active {
+            display: block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .journal-area {
+            width: 100%;
+            min-height: 120px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            background: #fafafa;
+        }
+
+        .journal-area:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .completed-item {
+            opacity: 0.7;
+            background: linear-gradient(135deg, #48bb78, #38a169) !important;
+            color: white;
+        }
+
+        .completed-item .practice-title,
+        .completed-item .practice-description {
+            color: white;
+        }
+
+        .day-summary {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .micro-practices {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .affirmation-box {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin: 15px 0;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: #8b4513;
+            border: 2px solid rgba(255,215,0,0.3);
+        }
+
+        .user-selection {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .user-modal {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-50px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .user-modal h2 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .user-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            transition: border-color 0.3s ease;
+        }
+
+        .user-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .user-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .user-item:hover {
+            background: #f0f2ff;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-stats {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .delete-user {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s ease;
+        }
+
+        .delete-user:hover {
+            background: #dc2626;
+        }
+
+        .current-user-info {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            font-weight: 600;
+            color: #667eea;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .switch-user-btn {
+            background: none;
+            border: 1px solid #667eea;
+            color: #667eea;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .switch-user-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .tab-container {
+                flex-wrap: wrap;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+            
+            .timer-display {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Modal de sélection d'utilisateur -->
+    <div id="userSelection" class="user-selection">
+        <div class="user-modal">
+            <h2>🌟 Choisissez votre profil spirituel</h2>
+            
+            <div id="existingUsers" class="user-list">
+                <!-- Les utilisateurs existants apparaîtront ici -->
+            </div>
+            
+            <div style="margin: 20px 0;">
+                <input type="text" id="newUserName" class="user-input" placeholder="Créer un nouveau profil..." maxlength="30">
+                <button class="btn btn-primary" onclick="createUser()" style="width: 100%; padding: 15px; font-size: 1.1rem;">
+                    ✨ Commencer mon voyage spirituel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations utilisateur actuel -->
+    <div id="currentUserInfo" class="current-user-info" style="display: none;">
+        <span id="currentUserName">Utilisateur</span>
+        <button class="switch-user-btn" onclick="showUserSelection()">Changer</button>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <h1>🌟 Ma Routine Spirituelle</h1>
+            <p>Connexion • Abondance • Transformation</p>
+        </header>
+
+        <div class="tab-container">
+            <button class="tab-btn active" onclick="showTab('matin')">🌅 Matin</button>
+            <button class="tab-btn" onclick="showTab('journee')">☀️ Journée</button>
+            <button class="tab-btn" onclick="showTab('soir')">🌙 Soir</button>
+            <button class="tab-btn" onclick="showTab('journal')">📖 Journal</button>
+        </div>
+
+        <!-- Matin Tab -->
+        <div id="matin" class="tab-content active">
+            <div class="section">
+                <div class="section-title">
+                    <div class="section-icon">🌅</div>
+                    <div>
+                        <h2>Matin - Connexion, intention & ouverture</h2>
+                        <small>15 à 20 minutes</small>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="morning-progress"></div>
+                </div>
+
+                <div class="practice-item" id="respiration">
+                    <div class="practice-title">1. Respiration de centrage (1 min)</div>
+                    <div class="practice-description">
+                        • Inspire profondément 4 sec, retiens 4 sec, expire 4 sec<br>
+                        • Visualise une lumière blanche dorée qui descend par le sommet de ton crâne
+                    </div>
+                    <div class="affirmation-box">
+                        "Je suis connecté(e) à la source divine de lumière"
+                    </div>
+                    <div class="practice-actions">
+                        <button class="btn btn-primary" onclick="startTimer(60, 'respiration')">⏱ Démarrer (1 min)</button>
+                        <button class="btn btn-success" onclick="completeTask('respiration')">✓ Terminé</button>
+                    </div>
+                    <div class="timer" id="respiration-timer">
+                        <div class="timer-display">1:00</div>
+                        <button class="btn btn-primary" onclick="stopTimer()">Arrêter</button>
+                    </div>
+                </div>
+
+                <div class="practice-item" id="dialogue">
+                    <div class="practice-title">2. Dialogue avec ton Moi Divin (5 min)</div>
+                    <div class="practice-description">
+                        <strong>Écris tes 3 questions dans ton carnet :</strong><br>
+                        1. Que veux-tu que je comprende aujourd'hui ?<br>
+                        2. Où puis-je apporter de l'amour ?<br>
+                        3. Comment puis-je voir avec tes yeux ?
+                    </div>
+                    <textarea class="journal-area" id="dialogue-text" placeholder="Écris spontanément tes réponses sans réfléchir..." onchange="saveJournalEntry('dialogue', this.value)"></textarea>
+                    <div class="practice-actions">
+                        <button class="btn btn-primary" onclick="startTimer(300, 'dialogue')">⏱ Démarrer (5 min)</button>
+                        <button class="btn btn-success" onclick="completeTask('dialogue')">✓ Terminé</button>
+                    </div>
+                    <div class="timer" id="dialogue-timer">
+                        <div class="timer-display">5:00</div>
+                        <button class="btn btn-primary" onclick="stopTimer()">Arrêter</button>
+                    </div>
+                </div>
+
+                <div class="practice-item" id="abondance">
+                    <div class="practice-title">3. Activation de l'abondance (5 min)</div>
+                    <div class="practice-description">
+                        • Ferme les yeux et répète : "Tout ce que je désire arrive avec aisance et joie"<br>
+                        • Ressens une scène future où c'est déjà accompli<br>
+                        • Visualise l'argent, les opportunités comme une pluie d'étincelles
+                    </div>
+                    <div class="affirmation-box">
+                        "Tout ce que je désire arrive avec aisance et joie"
+                    </div>
+                    <div class="practice-actions">
+                        <button class="btn btn-primary" onclick="startTimer(300, 'abondance')">⏱ Démarrer (5 min)</button>
+                        <button class="btn btn-success" onclick="completeTask('abondance')">✓ Terminé</button>
+                    </div>
+                    <div class="timer" id="abondance-timer">
+                        <div class="timer-display">5:00</div>
+                        <button class="btn btn-primary" onclick="stopTimer()">Arrêter</button>
+                    </div>
+                </div>
+
+                <div class="practice-item" id="intention">
+                    <div class="practice-title">4. Intention du jour (3 min)</div>
+                    <div class="practice-description">
+                        • Choisis un défi énergétique à transformer aujourd'hui (colère, peur, jugement...)<br>
+                        • Dis intérieurement : "Aujourd'hui, je choisis la Lumière à la place de [émotion]"
+                    </div>
+                    <textarea class="journal-area" id="intention-text" placeholder="Mon intention du jour : Aujourd'hui, je choisis la Lumière à la place de..." onchange="saveJournalEntry('intention', this.value)"></textarea>
+                    <div class="practice-actions">
+                        <button class="btn btn-primary" onclick="startTimer(180, 'intention')">⏱ Démarrer (3 min)</button>
+                        <button class="btn btn-success" onclick="completeTask('intention')">✓ Terminé</button>
+                    </div>
+                    <div class="timer" id="intention-timer">
+                        <div class="timer-display">3:00</div>
+                        <button class="btn btn-primary" onclick="stopTimer()">Arrêter</button>
+                    </div>
+                </div>
+
+                <div class="practice-item" id="gratitude">
+                    <div class="practice-title">5. Gratitude instantanée (1 min)</div>
+                    <div class="practice-description">
+                        Note 3 choses présentes EN CE MOMENT pour lesquelles tu es reconnaissant(e)
+                    </div>
+                    <textarea class="journal-area" id="gratitude-text" placeholder="Je suis reconnaissant(e) pour...
+1. 
+2. 
+3. " onchange="saveJournalEntry('gratitude', this.value)"></textarea>
+                    <div class="practice-actions">
+                        <button class="btn btn-success" onclick="completeTask('gratitude')">✓ Terminé</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Journée Tab -->
+        <div id="journee" class="tab-content">
+            <div class="section">
+                <div class="section-title">
+                    <div class="section-icon">☀️</div>
+                    <h2>Pendant la journée - Micro-pratiques intégrées</h2>
+                </div>
+
+                <div class="micro-practices">
+                    <div class="practice-item">
+                        <div class="practice-title">🫁 Avant une réaction</div>
+                        <div class="practice-description">
+                            3 respirations profondes (restriction - Rav Berg)
+                        </div>
+                        <button class="btn btn-primary" onclick="startTimer(30, 'micro-respiration')">⏱ 30 sec</button>
+                        <div class="timer" id="micro-respiration-timer">
+                            <div class="timer-display">0:30</div>
+                            <button class="btn btn-primary" onclick="stopTimer()">Arrêter</button>
+                        </div>
+                    </div>
+
+                    <div class="practice-item">
+                        <div class="practice-title">💫 Circulation de l'énergie</div>
+                        <div class="practice-description">
+                            Fais un acte d'abondance chaque jour (donner du temps, un compliment, une aide, un café, de l'argent)
+                        </div>
+                        <textarea class="journal-area" id="acte-abondance-text" placeholder="Mon acte d'abondance d'aujourd'hui..." onchange="saveJournalEntry('acte-abondance', this.value)"></textarea>
+                        <button class="btn btn-success" onclick="completeTask('acte-abondance')">✓ Accompli</button>
+                    </div>
+
+                    <div class="practice-item">
+                        <div class="practice-title">🙏 Journal mental</div>
+                        <div class="practice-description">
+                            Quand une synchronicité arrive, dis "Merci, je t'ai vu"
+                        </div>
+                        <textarea class="journal-area" id="synchronicites-text" placeholder="Synchronicités remarquées aujourd'hui..." onchange="saveJournalEntry('synchronicites', this.value)"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Soir Tab -->
+        <div id="soir" class="tab-content">
+            <div class="section">
+                <div class="section-title">
+                    <div class="section-icon">🌙</div>
+                    <h2>Soir - Bilan et réalignement (5 min)</h2>
+                </div>
+
+                <div class="practice-item">
+                    <div class="practice-title">1. Révision de la journée</div>
+                    <div class="practice-description">
+                        Tableau à 3 colonnes de réflexion
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin: 20px 0;">
+                        <div>
+                            <h4 style="color: #667eea; margin-bottom: 10px;">💬 Conversations avec Dieu</h4>
+                            <textarea class="journal-area" id="lecon-text" style="min-height: 80px;" placeholder="Quelle leçon ai-je reçue aujourd'hui ?" onchange="saveJournalEntry('lecon', this.value)"></textarea>
+                        </div>
+                        <div>
+                            <h4 style="color: #667eea; margin-bottom: 10px;">💰 Et si l'argent tombait du ciel</h4>
+                            <textarea class="journal-area" id="abondance-action-text" style="min-height: 80px;" placeholder="Où ai-je agi dans l'abondance ?" onchange="saveJournalEntry('abondance-action', this.value)"></textarea>
+                        </div>
+                        <div>
+                            <h4 style="color: #667eea; margin-bottom: 10px;">✨ Pouvoir de la Kabbale</h4>
+                            <textarea class="journal-area" id="energie-text" style="min-height: 80px;" placeholder="Quelle énergie ai-je transformée ?" onchange="saveJournalEntry('energie', this.value)"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="practice-item">
+                    <div class="practice-title">2. Petite bénédiction</div>
+                    <div class="practice-description">
+                        Visualise la lumière dorée qui nettoie ta journée et laisse partir ce qui est lourd
+                    </div>
+                    <div class="affirmation-box">
+                        "Je libère ce qui ne me sert plus et j'accueille la paix"
+                    </div>
+                    <div class="practice-actions">
+                        <button class="btn btn-primary" onclick="startTimer(120, 'benediction')">⏱ Méditation (2 min)</button>
+                        <button class="btn btn-success" onclick="completeTask('benediction')">✓ Terminé</button>
+                    </div>
+                    <div class="timer" id="benediction-timer">
+                        <div class="timer-display">2:00</div>
+                        <button class="btn btn-primary" onclick="stopTimer()">Arrêter</button>
+                    </div>
+                </div>
+
+                <div class="day-summary">
+                    <h3>🌟 Bilan de ma journée spirituelle</h3>
+                    <p id="completion-message">Continuez votre belle pratique !</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Journal Tab -->
+        <div id="journal" class="tab-content">
+            <div class="section">
+                <div class="section-title">
+                    <div class="section-icon">📖</div>
+                    <h2>Mon Journal Spirituel</h2>
+                </div>
+
+                <div class="practice-actions" style="margin-bottom: 20px;">
+                    <button class="btn btn-primary" onclick="exportJournal()">📄 Exporter mon journal</button>
+                    <button class="btn btn-success" onclick="showTodayOnly()">📅 Aujourd'hui seulement</button>
+                    <button class="btn btn-primary" onclick="showAllDays()">📚 Tout afficher</button>
+                </div>
+
+                <div id="journal-entries">
+                    <!-- Les entrées du journal apparaîtront ici -->
+                </div>
+
+                <div class="practice-item" style="text-align: center; margin-top: 30px;">
+                    <div class="practice-title">✨ Statistiques de votre pratique</div>
+                    <div id="journal-stats"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTimer = null;
+        let currentTimerElement = null;
+        let completedTasks = new Set();
+        let allUsersData = {}; // Stockage de tous les utilisateurs
+        let currentUser = null; // Utilisateur actuel
+
+        // Gestion des utilisateurs
+        function loadUsers() {
+            // En réalité, cela chargerait depuis une base de données
+            // Ici, nous gardons les données en mémoire pendant la session
+            displayExistingUsers();
+        }
+
+        function displayExistingUsers() {
+            const container = document.getElementById('existingUsers');
+            const users = Object.keys(allUsersData);
+            
+            if (users.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: #666;">
+                        <p>🌱 Aucun profil existant</p>
+                        <p style="font-size: 0.9rem;">Créez votre premier profil spirituel ci-dessous</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = users.map(username => {
+                const userData = allUsersData[username];
+                const totalDays = Object.keys(userData.journalData || {}).length;
+                const totalEntries = Object.values(userData.journalData || {}).reduce((total, dayData) => total + Object.keys(dayData).length, 0);
+                
+                return `
+                    <div class="user-item" onclick="selectUser('${username}')">
+                        <div>
+                            <div class="user-name">✨ ${username}</div>
+                            <div class="user-stats">${totalDays} jours • ${totalEntries} entrées</div>
+                        </div>
+                        <button class="delete-user" onclick="deleteUser('${username}', event)">🗑️</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function createUser() {
+            const nameInput = document.getElementById('newUserName');
+            const username = nameInput.value.trim();
+            
+            if (!username) {
+                alert('Veuillez entrer un nom pour votre profil');
+                return;
+            }
+            
+            if (allUsersData[username]) {
+                alert('Ce nom de profil existe déjà. Choisissez-en un autre.');
+                return;
+            }
+            
+            // Créer un nouveau profil utilisateur
+            allUsersData[username] = {
+                journalData: {},
+                completedTasks: new Set(),
+                createdAt: new Date().toISOString(),
+                lastActive: new Date().toISOString()
+            };
+            
+            selectUser(username);
+        }
+
+        function selectUser(username) {
+            currentUser = username;
+            
+            // Mettre à jour la dernière activité
+            if (allUsersData[username]) {
+                allUsersData[username].lastActive = new Date().toISOString();
+            }
+            
+            // Charger les données de l'utilisateur
+            loadUserData();
+            
+            // Masquer la sélection d'utilisateur
+            document.getElementById('userSelection').style.display = 'none';
+            
+            // Afficher les informations de l'utilisateur actuel
+            const userInfo = document.getElementById('currentUserInfo');
+            const userName = document.getElementById('currentUserName');
+            userName.textContent = `👤 ${username}`;
+            userInfo.style.display = 'flex';
+            
+            // Afficher le contenu principal
+            document.querySelector('.container').style.display = 'block';
+        }
+
+        function showUserSelection() {
+            document.getElementById('userSelection').style.display = 'flex';
+            document.querySelector('.container').style.display = 'none';
+            document.getElementById('currentUserInfo').style.display = 'none';
+            displayExistingUsers();
+        }
+
+        function deleteUser(username, event) {
+            event.stopPropagation(); // Empêcher la sélection de l'utilisateur
+            
+            if (confirm(`Êtes-vous sûr de vouloir supprimer le profil "${username}" et toutes ses données ?`)) {
+                delete allUsersData[username];
+                
+                if (currentUser === username) {
+                    currentUser = null;
+                    showUserSelection();
+                }
+                
+                displayExistingUsers();
+            }
+        }
+
+        function loadUserData() {
+            if (!currentUser || !allUsersData[currentUser]) return;
+            
+            const userData = allUsersData[currentUser];
+            
+            // Restaurer les données du journal
+            journalData = userData.journalData || {};
+            completedTasks = new Set(userData.completedTasks || []);
+            
+            // Charger les entrées d'aujourd'hui
+            loadTodayEntries();
+            updateProgress();
+            updateCompletionMessage();
+            updateJournalStats();
+        }
+
+        function saveUserData() {
+            if (!currentUser) return;
+            
+            if (!allUsersData[currentUser]) {
+                allUsersData[currentUser] = {};
+            }
+            
+            allUsersData[currentUser].journalData = journalData;
+            allUsersData[currentUser].completedTasks = Array.from(completedTasks);
+            allUsersData[currentUser].lastActive = new Date().toISOString();
+        }
+
+        // Modification des fonctions existantes pour supporter multi-utilisateurs
+        let journalData = {}; // Sera chargé depuis les données utilisateur
+
+        // Obtenir la date du jour au format YYYY-MM-DD
+        function getTodayDate() {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        }
+
+        // Sauvegarder une entrée de journal
+        function saveJournalEntry(type, content) {
+            if (!currentUser) return;
+            
+            const today = getTodayDate();
+            
+            if (!journalData[today]) {
+                journalData[today] = {};
+            }
+            
+            journalData[today][type] = {
+                content: content,
+                timestamp: new Date().toISOString(),
+                type: type
+            };
+            
+            // Sauvegarder les données utilisateur
+            saveUserData();
+            
+            // Mise à jour automatique du journal si on est sur l'onglet journal
+            if (document.getElementById('journal').classList.contains('active')) {
+                displayJournal();
+            }
+            
+            updateJournalStats();
+            
+            // Feedback visuel
+            const textarea = document.getElementById(type + '-text');
+            if (textarea && content.trim()) {
+                textarea.style.borderColor = '#48bb78';
+                setTimeout(() => {
+                    textarea.style.borderColor = '#e2e8f0';
+                }, 1000);
+            }
+        }
+
+        function completeTask(taskId) {
+            const taskElement = document.getElementById(taskId);
+            if (taskElement) {
+                taskElement.classList.add('completed-item');
+                completedTasks.add(taskId);
+                saveUserData(); // Sauvegarder les tâches complétées
+                updateProgress();
+                updateCompletionMessage();
+                
+                // Add celebration effect
+                taskElement.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    taskElement.style.transform = 'scale(1)';
+                }, 300);
+            }
+        }
+
+        // Charger les entrées sauvegardées pour aujourd'hui
+        function loadTodayEntries() {
+            const today = getTodayDate();
+            const todayData = journalData[today];
+            
+            if (todayData) {
+                Object.keys(todayData).forEach(type => {
+                    const textarea = document.getElementById(type + '-text');
+                    if (textarea) {
+                        textarea.value = todayData[type].content;
+                    }
+                });
+            }
+        }
+
+        // Afficher le journal
+        function displayJournal(showOnlyToday = false) {
+            const journalContainer = document.getElementById('journal-entries');
+            journalContainer.innerHTML = '';
+            
+            const dates = Object.keys(journalData).sort().reverse(); // Plus récent en premier
+            
+            if (dates.length === 0) {
+                journalContainer.innerHTML = `
+                    <div class="practice-item" style="text-align: center;">
+                        <div class="practice-title">🌱 Votre journal spirituel vous attend</div>
+                        <div class="practice-description">
+                            Commencez à remplir vos pratiques quotidiennes pour voir apparaître votre journal personnel.
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const displayDates = showOnlyToday ? [getTodayDate()].filter(date => dates.includes(date)) : dates;
+            
+            displayDates.forEach(date => {
+                const dayData = journalData[date];
+                const formattedDate = new Date(date).toLocaleDateString('fr-FR', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                let dayHtml = `
+                    <div class="section" style="margin-bottom: 30px;">
+                        <h3 style="color: #667eea; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                            <span style="font-size: 1.5rem;">📅</span>
+                            ${formattedDate}
+                        </h3>
+                `;
+                
+                // Organiser par moment de la journée
+                const morningEntries = ['dialogue', 'intention', 'gratitude'];
+                const dayEntries = ['acte-abondance', 'synchronicites'];
+                const eveningEntries = ['lecon', 'abondance-action', 'energie'];
+                
+                // Matin
+                const morningData = morningEntries.filter(type => dayData[type] && dayData[type].content.trim());
+                if (morningData.length > 0) {
+                    dayHtml += `<div class="practice-item" style="border-left-color: #fbbf24;">
+                        <div class="practice-title">🌅 Pratiques du matin</div>`;
+                    
+                    morningData.forEach(type => {
+                        const entry = dayData[type];
+                        const title = getEntryTitle(type);
+                        dayHtml += `
+                            <div style="margin: 15px 0; padding: 10px; background: #fef3c7; border-radius: 8px;">
+                                <strong>${title}:</strong><br>
+                                <div style="white-space: pre-wrap; margin-top: 8px;">${entry.content}</div>
+                                <small style="color: #92400e; font-style: italic;">
+                                    ${new Date(entry.timestamp).toLocaleTimeString('fr-FR')}
+                                </small>
+                            </div>
+                        `;
+                    });
+                    dayHtml += `</div>`;
+                }
+                
+                // Journée
+                const dayData2 = dayEntries.filter(type => dayData[type] && dayData[type].content.trim());
+                if (dayData2.length > 0) {
+                    dayHtml += `<div class="practice-item" style="border-left-color: #3b82f6;">
+                        <div class="practice-title">☀️ Pratiques de la journée</div>`;
+                    
+                    dayData2.forEach(type => {
+                        const entry = dayData[type];
+                        const title = getEntryTitle(type);
+                        dayHtml += `
+                            <div style="margin: 15px 0; padding: 10px; background: #dbeafe; border-radius: 8px;">
+                                <strong>${title}:</strong><br>
+                                <div style="white-space: pre-wrap; margin-top: 8px;">${entry.content}</div>
+                                <small style="color: #1e40af; font-style: italic;">
+                                    ${new Date(entry.timestamp).toLocaleTimeString('fr-FR')}
+                                </small>
+                            </div>
+                        `;
+                    });
+                    dayHtml += `</div>`;
+                }
+                
+                // Soir
+                const eveningData = eveningEntries.filter(type => dayData[type] && dayData[type].content.trim());
+                if (eveningData.length > 0) {
+                    dayHtml += `<div class="practice-item" style="border-left-color: #8b5cf6;">
+                        <div class="practice-title">🌙 Réflexions du soir</div>`;
+                    
+                    eveningData.forEach(type => {
+                        const entry = dayData[type];
+                        const title = getEntryTitle(type);
+                        dayHtml += `
+                            <div style="margin: 15px 0; padding: 10px; background: #ede9fe; border-radius: 8px;">
+                                <strong>${title}:</strong><br>
+                                <div style="white-space: pre-wrap; margin-top: 8px;">${entry.content}</div>
+                                <small style="color: #6d28d9; font-style: italic;">
+                                    ${new Date(entry.timestamp).toLocaleTimeString('fr-FR')}
+                                </small>
+                            </div>
+                        `;
+                    });
+                    dayHtml += `</div>`;
+                }
+                
+                dayHtml += `</div>`;
+                journalContainer.innerHTML += dayHtml;
+            });
+        }
+
+        function getEntryTitle(type) {
+            const titles = {
+                'dialogue': 'Dialogue avec mon Moi Divin',
+                'intention': 'Intention du jour',
+                'gratitude': 'Gratitude',
+                'acte-abondance': 'Acte d\'abondance',
+                'synchronicites': 'Synchronicités',
+                'lecon': 'Leçon reçue',
+                'abondance-action': 'Actions dans l\'abondance',
+                'energie': 'Énergie transformée'
+            };
+            return titles[type] || type;
+        }
+
+        function showTodayOnly() {
+            displayJournal(true);
+        }
+
+        function showAllDays() {
+            displayJournal(false);
+        }
+
+        function updateJournalStats() {
+            const statsContainer = document.getElementById('journal-stats');
+            if (!statsContainer) return;
+            
+            const totalDays = Object.keys(journalData).length;
+            const todayData = journalData[getTodayDate()];
+            const todayEntries = todayData ? Object.keys(todayData).length : 0;
+            
+            let totalEntries = 0;
+            Object.values(journalData).forEach(dayData => {
+                totalEntries += Object.keys(dayData).length;
+            });
+            
+            statsContainer.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 15px;">
+                    <div style="background: #fef3c7; padding: 15px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 2rem; color: #d97706;">📅</div>
+                        <div style="font-weight: bold; color: #92400e;">${totalDays} jours</div>
+                        <div style="color: #92400e; font-size: 0.9rem;">de pratique</div>
+                    </div>
+                    <div style="background: #dbeafe; padding: 15px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 2rem; color: #2563eb;">✍️</div>
+                        <div style="font-weight: bold; color: #1e40af;">${totalEntries} entrées</div>
+                        <div style="color: #1e40af; font-size: 0.9rem;">au total</div>
+                    </div>
+                    <div style="background: #dcfce7; padding: 15px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 2rem; color: #16a34a;">⭐</div>
+                        <div style="font-weight: bold; color: #15803d;">${todayEntries} entrées</div>
+                        <div style="color: #15803d; font-size: 0.9rem;">aujourd'hui</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function exportJournal() {
+            if (!currentUser) return;
+            
+            let exportText = `📖 JOURNAL SPIRITUEL DE ${currentUser.toUpperCase()} 📖\n`;
+            exportText += "=" + "=".repeat(40) + "\n\n";
+            
+            const dates = Object.keys(journalData).sort();
+            
+            dates.forEach(date => {
+                const formattedDate = new Date(date).toLocaleDateString('fr-FR', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                exportText += `📅 ${formattedDate.toUpperCase()}\n`;
+                exportText += "-".repeat(50) + "\n\n";
+                
+                const dayData = journalData[date];
+                
+                // Matin
+                exportText += "🌅 PRATIQUES DU MATIN\n\n";
+                const morningEntries = ['dialogue', 'intention', 'gratitude'];
+                morningEntries.forEach(type => {
+                    if (dayData[type] && dayData[type].content.trim()) {
+                        exportText += `${getEntryTitle(type)}:\n${dayData[type].content}\n\n`;
+                    }
+                });
+                
+                // Journée
+                exportText += "☀️ PRATIQUES DE LA JOURNÉE\n\n";
+                const dayEntries = ['acte-abondance', 'synchronicites'];
+                dayEntries.forEach(type => {
+                    if (dayData[type] && dayData[type].content.trim()) {
+                        exportText += `${getEntryTitle(type)}:\n${dayData[type].content}\n\n`;
+                    }
+                });
+                
+                // Soir
+                exportText += "🌙 RÉFLEXIONS DU SOIR\n\n";
+                const eveningEntries = ['lecon', 'abondance-action', 'energie'];
+                eveningEntries.forEach(type => {
+                    if (dayData[type] && dayData[type].content.trim()) {
+                        exportText += `${getEntryTitle(type)}:\n${dayData[type].content}\n\n`;
+                    }
+                });
+                
+                exportText += "\n" + "=".repeat(60) + "\n\n";
+            });
+            
+            // Créer et télécharger le fichier
+            const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `journal-spirituel-${currentUser}-${new Date().toISOString().split('T')[0]}.txt`;
+            link.click();
+        }
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        function startTimer(seconds, taskId) {
+            if (currentTimer) {
+                clearInterval(currentTimer);
+            }
+
+            const timerElement = document.getElementById(taskId + '-timer');
+            const displayElement = timerElement.querySelector('.timer-display');
+            
+            timerElement.classList.add('active');
+            currentTimerElement = timerElement;
+            
+            let remainingTime = seconds;
+            
+            currentTimer = setInterval(() => {
+                const minutes = Math.floor(remainingTime / 60);
+                const secs = remainingTime % 60;
+                displayElement.textContent = `${minutes}:${secs.toString().padStart(2, '0')}`;
+                
+                if (remainingTime <= 0) {
+                    clearInterval(currentTimer);
+                    timerElement.classList.remove('active');
+                    
+                    // Auto-complete task when timer ends
+                    completeTask(taskId);
+                    
+                    // Play completion sound (visual feedback)
+                    displayElement.style.color = '#48bb78';
+                    setTimeout(() => {
+                        displayElement.style.color = 'white';
+                    }, 1000);
+                }
+                
+                remainingTime--;
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (currentTimer) {
+                clearInterval(currentTimer);
+                currentTimer = null;
+            }
+            if (currentTimerElement) {
+                currentTimerElement.classList.remove('active');
+                currentTimerElement = null;
+            }
+        }
+
+        function completeTask(taskId) {
+            const taskElement = document.getElementById(taskId);
+            if (taskElement) {
+                taskElement.classList.add('completed-item');
+                completedTasks.add(taskId);
+                updateProgress();
+                updateCompletionMessage();
+                
+                // Add celebration effect
+                taskElement.style.transform = 'scale(1.05)';
+                setTimeout(() => {
+                    taskElement.style.transform = 'scale(1)';
+                }, 300);
+            }
+        }
+
+        function updateProgress() {
+            const morningTasks = ['respiration', 'dialogue', 'abondance', 'intention', 'gratitude'];
+            const completedMorningTasks = morningTasks.filter(task => completedTasks.has(task)).length;
+            const progressPercent = (completedMorningTasks / morningTasks.length) * 100;
+            
+            const progressBar = document.getElementById('morning-progress');
+            if (progressBar) {
+                progressBar.style.width = progressPercent + '%';
+            }
+        }
+
+        function updateCompletionMessage() {
+            const totalTasks = 8; // Approximate total important tasks
+            const completionRate = completedTasks.size / totalTasks;
+            const messageElement = document.getElementById('completion-message');
+            
+            if (completionRate >= 0.8) {
+                messageElement.textContent = "🌟 Magnifique ! Vous avez accompli une journée spirituelle complète !";
+            } else if (completionRate >= 0.5) {
+                messageElement.textContent = "✨ Belle pratique ! Vous êtes sur le bon chemin !";
+            } else {
+                messageElement.textContent = "🌱 Chaque pas compte dans votre voyage spirituel !";
+            }
+        }
+
+        // Save progress in memory
+        function saveProgress() {
+            // In a real app, this would save to a database
+            // For now, we keep it in memory during the session
+            console.log('Progress saved:', Array.from(completedTasks));
+        }
+
+        // Auto-save every 30 seconds
+        setInterval(saveProgress, 30000);
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+            updateCompletionMessage();
+            loadTodayEntries(); // Charger les entrées du jour
+            updateJournalStats();
+        });
+    </script>
+</body>
+</html>
